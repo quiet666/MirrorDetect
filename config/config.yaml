@@ -1,0 +1,74 @@
+
+# 路径管理
+path:
+  script_dir: "data"
+  data_dir: "data"  # 数据目录，可覆盖默认路径
+  rect_json: "data/rect.json"  # 镜面坐标文件，可覆盖默认路径
+  results_dir: "data/results"  # 结果输出目录，可覆盖默认路径
+  references_dir: "data/references"  # 参考图像目录，可覆盖默认路径
+
+# 模板匹配
+template:
+  display_scale: 0.35  # 0.35
+  reference_files: [  # 参考样本文件名列表，用于构建固定白带掩模
+      "G01_1.png",
+      "G03_1.png",
+      "G04_1.png",
+      "G07_1.png",
+      "G08_1.png",
+      "G09_1.png",
+  ]
+  binary_threshold: 120  # 二值化阈值，范围 0~255，值越低保留的亮区域越多
+  border_clearance: [10, 10, 10, 10]  # 边缘容差像素（top, bottom, left, right）
+
+# 旋转检测参数
+rotation:
+  rotation_threshold: 200  # 白线检测阈值，越低越易判定为白线
+  rotation_min_line_ratio: 0.6  # 底部白线占整行比例下限，0~1
+  rotation_blur_kernel: 5  # 白线检测平滑核大小，需为奇数
+
+band:    # 水平白带抑制
+  band_gap_close_size: [31, 5]  # 闭运算核尺寸（宽, 高），用于填补白带空洞
+  band_max_thickness: 50  # 白带最大厚度像素，超过视为不是白带
+  band_min_aspect_ratio: 6.0  # 白带最小长宽比，越大越强调细长结构
+  band_min_length: 80  # 白带最小长度像素，小于此值忽略
+  band_min_fill_ratio: 0.35  # 白带在包围盒内的最小填充率，0~1
+  band_min_column_coverage: 0.75  # 白带列覆盖比例下限，0~1
+  band_min_global_coverage: 0.55  # 白带横向覆盖整幅图的比例下限，0~1
+  band_restore_dilate_height: 9  # 恢复白带厚度时的纵向膨胀高度
+
+# 参考白带
+reference:
+  enable_reference_band_removal: False  # 是否启用固定白带剔除流程
+  ref_row_ratio_threshold: 0.2  # 行内白像素比例阈值，0~1，用于定位固定白带
+  ref_smooth_window: 9  # 行比例一维平滑窗口大小，奇数
+  ref_top_ratio: 0.65  # 仅在图像上部 0~0.65H 搜索参考白带
+  ref_min_band_height: 3  # 参考白带最小高度像素
+  ref_max_band_height: 90  # 参考白带最大高度像素
+  ref_mask_dilate_size: [9, 5]  # 参考掩模膨胀核尺寸，放宽覆盖区域
+
+# 残余白带抑制
+residual:
+  residual_row_ratio_threshold:  0.25  # 残余白带行比例阈值，0~1
+  residual_smooth_window: 7  # 残余行比例平滑窗口，奇数
+  residual_search_ratio: 0.6  # 仅在图像上部 0~0.6H 搜索残余白带
+  residual_max_band_height: 20  # 残余白带最大高度像素，防止过厚
+  residual_dilate_height: 5  # 补充清理时的纵向膨胀高度
+  residual_min_global_coverage: 0.55  # 残余白带需跨越全宽的比例下限，0~1
+
+# 缺陷连通域筛选
+area:
+  defect_min_area: 100  # 缺陷最小面积像素，小于视为噪点
+  defect_max_area: 4000000  # 缺陷最大面积像素，过大排除
+  defect_min_width: 2  # 缺陷最小宽度像素
+  defect_max_width: 2000  # 缺陷最大宽度像素
+  defect_min_height: 2  # 缺陷最小高度像素
+  defect_max_height: 2000  # 缺陷最大高度像素
+  min_component_area: 100  # 最小连通域面积，小于此值视为噪点
+  pixel_size_um: 1.0  # 每个像素代表的微米长度，用于尺寸判断
+  edge_exclusion_distance: 100  # 判定贴边缺陷的距离阈值（像素）
+  edge_length_threshold_um: 50.0  # 贴边缺陷长度分界阈值（微米）
+  # display_defect_types: Optional[tuple[str, ...]] = None  # 配置需要显示的缺陷类型，None 表示全部
+  display_defect_types: ["h1", "h2", "m1", "m2", "e_l", "e_s"]  # 配置需要显示的缺陷类型，None 表示全部
+
+    
